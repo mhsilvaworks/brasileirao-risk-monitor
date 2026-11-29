@@ -111,6 +111,7 @@ $zonaPorPosicao = static function (int $posicao): array {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Visão Geral | ARENA_</title>
     <link rel="stylesheet" href="/assets/css/dashboard.css">
+    <link rel="stylesheet" href="/assets/css/placares.css">
 </head>
 <body>
 <div class="app-layout">
@@ -196,9 +197,11 @@ $zonaPorPosicao = static function (int $posicao): array {
                 </div>
             <?php endif; ?>
         </section>
+        <?php require __DIR__ . '/partials/calculadora-placares.php'; ?>
     </main>
 
     <?php require __DIR__ . '/partials/footer.php'; ?>
 </div>
+<script src="/assets/js/placares.js" defer></script>
 </body>
 </html>

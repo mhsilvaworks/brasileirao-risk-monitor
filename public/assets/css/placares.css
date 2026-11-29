@@ -1,0 +1,83 @@
+/* Calculadora de placares */
+.placares-card {
+    margin-top: 28px;
+    padding: clamp(14px, 3vw, 26px);
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-left: 5px solid var(--color-primary);
+    box-shadow: var(--shadow);
+}
+
+.placares-card h2 {
+    margin: 0 0 8px;
+    font-size: clamp(10px, 1.4vw, 14px);
+    font-weight: 400;
+}
+
+.placares-card p {
+    margin: 0 0 18px;
+    color: var(--color-muted);
+}
+
+#calculadora-placares {
+    max-width: 640px;
+}
+
+.placares-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.placares-tabela th,
+.placares-tabela td {
+    padding: 8px 3px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: center;
+    font-size: clamp(12px, 1.5vw, 15px);
+    overflow-wrap: anywhere;
+}
+
+.placares-tabela thead {
+    background: var(--color-brand);
+    color: var(--color-surface);
+}
+
+.placares-tabela thead th:first-child {
+    width: 14%;
+}
+
+.placares-input {
+    width: 100%;
+    max-width: 72px;
+    min-height: 40px;
+    padding: 5px;
+    background: var(--color-input);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    text-align: center;
+    font: inherit;
+}
+
+.placares-resumo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0 0;
+}
+
+.placares-resumo > div {
+    padding: 8px 4px;
+    background: var(--color-input);
+    border: 1px solid var(--color-border);
+    text-align: center;
+    font-size: clamp(11px, 1.5vw, 14px);
+    overflow-wrap: anywhere;
+}
+
+.placares-resumo dd {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 22px;
+    font-weight: 700;
+}
