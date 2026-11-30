@@ -1,0 +1,7 @@
+services:
+  app:
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./src:/var/www/html/src:ro
+
+
