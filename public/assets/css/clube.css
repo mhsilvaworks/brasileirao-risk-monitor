@@ -1,0 +1,145 @@
+@import url('./layout.css');
+
+.club-header { margin-bottom: 24px; }
+.club-header h1 { margin: 8px 0; font-size: clamp(16px, 2.4vw, 24px); font-weight: 400; }
+.club-header p { margin-top: 0; color: var(--color-brand); }
+.club-eyebrow { font-family: var(--font-display); font-size: 8px; }
+
+.club-picker {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+}
+
+.club-picker label {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 240px;
+    font-family: var(--font-display);
+    font-size: 8px;
+}
+
+.club-picker select,
+.club-picker button {
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 2px solid var(--color-border);
+    border-radius: 0;
+}
+
+.club-picker select { background: var(--color-input); }
+.club-picker button {
+    background: var(--color-primary);
+    color: var(--color-surface);
+    font-family: var(--font-display);
+    font-size: 8px;
+}
+
+.club-state {
+    margin: 0 0 20px;
+    padding: 18px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+}
+
+.club-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 18px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    box-shadow: 3px 3px 0 var(--color-border);
+}
+
+.club-summary img { width: 64px; height: 64px; object-fit: contain; }
+.club-summary p { margin: 0; color: var(--color-muted); font-family: var(--font-display); font-size: 8px; }
+.club-summary h2 { margin: 6px 0 0; font-size: 16px; }
+
+.probability-section { margin-bottom: 16px; }
+.positions-section { padding: 16px; background: var(--color-surface); border: 2px solid var(--color-border); box-shadow: 3px 3px 0 var(--color-border); }
+.club-section-heading { margin-bottom: 14px; }
+.club-section-heading { margin-bottom: 14px; }
+.club-section-heading h2 { margin: 0; font-size: 11px; font-weight: 400; }
+.club-section-heading p { margin: 6px 0 0; color: var(--color-brand); font-size: 14px; }
+
+.probability-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.probability-card {
+    min-width: 0;
+    padding: 18px 12px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    box-shadow: 3px 3px 0 var(--color-border);
+    text-align: center;
+}
+
+.probability-card h3 { margin: 0; font-size: 8px; font-weight: 400; }
+.probability-card p { margin: 16px 0 0; color: var(--color-brand); font-family: var(--font-display); font-size: clamp(10px, 1.5vw, 15px); }
+
+.positions-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.position-probability {
+    display: grid;
+    gap: 7px;
+    padding: 11px 8px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    text-align: center;
+}
+
+.position-probability span { color: var(--color-muted); font-size: 12px; }
+.position-probability strong { font-size: 13px; }
+.calculation-time { color: var(--color-muted); font-size: 12px; text-align: right; }
+
+
+@media (max-width: 900px) {
+    .probability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .app-content.club-content { padding: 24px 18px; }
+    .club-picker { align-items: stretch; flex-direction: column; }
+    .club-picker label { flex-basis: auto; }
+    .probability-grid { grid-template-columns: 1fr 1fr; }
+    .positions-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.club-summary { flex-wrap: wrap; }
+.club-summary .club-picker { margin: 0 0 0 auto; padding: 0; border: 0; }
+.club-stats { display: flex; flex-wrap: wrap; justify-content: space-between; width: 100%; gap: 12px; margin: 0; }
+.club-stats div { display: grid; gap: 6px; }
+.club-stats dt { order: 1; color: var(--color-brand); font-size: 12px; }
+.club-stats dd { margin: 0; font-family: var(--font-display); font-size: 12px; }
+.probability-card { --accent: var(--color-success); border-top: 4px solid var(--accent); text-align: left; }
+.probability-card.probabilidade_sulamericana { --accent: var(--color-info); }
+.probability-card.probabilidade_rebaixamento { --accent: var(--color-danger); }
+.probability-card.probabilidade_campeao { --accent: var(--color-warning); }
+.probability-card p { font-size: clamp(14px, 2.3vw, 25px); }
+.probability-card meter, .position-probability meter { width: 100%; accent-color: var(--accent, var(--color-success)); }
+.club-content meter::-webkit-meter-optimum-value { background: var(--accent, var(--color-success)); }
+.club-content meter::-moz-meter-bar { background: var(--accent, var(--color-success)); }
+.positions-section .club-section-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.positions-section .club-section-heading p { flex-basis: 100%; }
+.positions-section select, .positions-section button { background: var(--color-input); border: 1px solid var(--color-border); padding: 5px; }
+.position-probability { color: var(--color-text); text-decoration: none; }
+.position-probability[aria-current] { color: var(--color-surface); background: var(--color-brand); }
+.position-probability[aria-current] span { color: inherit; }
+
+@media (min-width: 1180px) {
+    .positions-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
