@@ -6,10 +6,10 @@ Sistema de monitoramento probabilístico, simulação Monte Carlo e gestão de p
 
 ## 1. Identificação e Equipe
 
-* **Dupla Inscrita em DevOps (Avaliação e Entrega Moodle):**
-  * `[Rodrigo Marcondes Casseres de Paiva]` — RA: `[22509503]`
-  * `[Matheus Henrique da Silva]` — RA: `[14238938674]`
-  * `[Thales de Freitas Dias]` — RA: `[22510038]`
+* **Equipe do Projeto (Avaliação e Entrega Moodle):**
+  * **Rodrigo Marcondes Casseres de Paiva** — RA: `22509503`
+  * **Matheus Henrique da Silva** — RA: `14238938674`
+  * **Thales de Freitas Dias** — RA: `22510038`
 * **Divisão Técnica de Trabalho:**
   * **Persistência, Segurança de Aplicação e Documentação (`#29`, `#32`, `#33`):** `schema.sql`, `Database.php`, `perfil.php`, `UsuarioRepository.php` e consolidação documental.
   * **API e Testes (`#6`):** Endpoints `GET /api/tabela` e `GET /health`.
