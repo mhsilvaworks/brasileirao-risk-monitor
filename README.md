@@ -141,18 +141,36 @@ O volume `mysql_data` preserva os dados entre reinicializações.
 
 O arquivo `database/seed.sql` não contém dados esportivos fixos. A fonte desses dados é a API football-data.org.
 
-### 5. Parar os serviços
+### 5. Preparar schema e dados esportivos
+
+- **Volume novo** — o MySQL aplica `database/schema.sql` automaticamente. Confira as tabelas com o comando acima.
+- **Banco legado do PR #38** — faça backup, confirme a origem do schema e aplique `database/migrations/001_alinhar_schema_mvp.sql` com a conta administrativa. Use a migração somente nesse banco legado. Um banco criado pelo schema vigente já contém as alterações.
+
+```bash
+docker compose exec -T db sh -c \
+  'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"' \
+  < database/migrations/001_alinhar_schema_mvp.sql
+```
+
+No container PHP, use `DB_HOST=db` e `DB_PORT=3306`. O Compose recebe `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` e `FOOTBALL_DATA_TOKEN` do ambiente externo. Configure um token válido no `.env` e, se ajustou o arquivo após subir os serviços, execute `docker compose up -d app` para aplicar a nova configuração. Depois carregue as partidas e calcule as probabilidades:
+
+```bash
+docker compose exec -T app php scripts/sync-and-calculate.php
+```
+
+Concluída a carga, consulte os endpoints da #6 na porta configurada por `APP_PORT`:
+
+```bash
+curl -fsS http://localhost:8082/health
+curl -fsS http://localhost:8082/api/tabela
+```
+
+A validação com a imagem GHCR por SHA será feita no ensaio da #31 e registrada no README pela #29.
+
+### 6. Parar os serviços
 
 ```bash
 docker compose down
 ```
 
-Esse comando preserva o volume.
-
-Atenção: `docker compose down -v` remove o volume e apaga os dados persistidos.
-
-### 6. Estado da implementação
-
-A infraestrutura Docker e a estrutura do banco estão preparadas.
-
-A implementação da classe de conexão PDO pertence à Issue #3. Os endpoints e o fluxo de sincronização dependem das respectivas implementações do projeto.
+O comando preserva o volume do MySQL.
