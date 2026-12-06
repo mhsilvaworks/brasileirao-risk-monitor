@@ -1,0 +1,4 @@
+RewriteEngine On
+
+RewriteRule ^health/?$ health.php [L,QSA]
+RewriteRule ^api/tabela/?$ api/tabela.php [L,QSA]

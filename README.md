@@ -165,7 +165,9 @@ curl -fsS http://localhost:8082/health
 curl -fsS http://localhost:8082/api/tabela
 ```
 
-A validação com a imagem GHCR por SHA será feita no ensaio da #31 e registrada no README pela #29.
+## Evidência do ensaio com o GHCR
+
+O [ensaio automatizado](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586988515) baixou `ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99` (`sha256:37c77de7eaf0d3aeeebcd0cc1ba510de53bf3fae6d5e45d369a9a80a5e7ea4ed`) e iniciou Apache/PHP e MySQL via Compose com banco descartável. Com os dados de teste, `GET /api/tabela` retornou HTTP 200 e a classificação esperada. `GET /health` retornou HTTP 200 com o banco ativo, 503 com o banco parado e 200 após reiniciar o banco. A [CI que publicou a imagem](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586413371) também passou na auditoria de dependências.
 
 ### 6. Parar os serviços
 
@@ -174,3 +176,15 @@ docker compose down
 ```
 
 O comando preserva o volume do MySQL.
+
+
+## API de leitura
+
+Com o ambiente Compose ativo e os dados carregados, consulte a saúde do serviço e a classificação atual:
+
+```bash
+curl -i http://localhost:8082/health
+curl -i http://localhost:8082/api/tabela
+```
+
+As respostas são JSON. `/health` retorna HTTP 200 quando o banco responde e HTTP 503 quando o serviço está indisponível. `/api/tabela` retorna `status: ok`, a temporada e os clubes ordenados quando há dados, ou HTTP 503 com um motivo explícito quando a temporada ou a classificação ainda não está disponível. Os endpoints aceitam somente GET.
