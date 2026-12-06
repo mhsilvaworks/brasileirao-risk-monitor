@@ -1,0 +1,68 @@
+name: Ensaio da imagem publicada
+
+on:
+  push:
+    branches: [docs/issue-31-ensaio-ghcr]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml:ghcr-ci.yml
+      APP_PORT: '8082'
+      DB_PASSWORD: arena-ci-app-password
+      MYSQL_ROOT_PASSWORD: arena-ci-root-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7d3a87c56d6d903d875a49a8a55b2dafca308a99
+      - name: Preparar override e baixar imagem publicada
+        run: |
+          cat > ghcr-ci.yml <<'YAML'
+          services:
+            app:
+              build: !reset null
+              image: ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99
+          YAML
+          docker compose pull app db
+          docker image inspect --format '{{json .RepoDigests}}' ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99
+      - name: Validar API e recuperar banco
+        env:
+          APP_PORT: '8082'
+          DB_DATABASE: brasileirao_risco
+          DB_PASSWORD: arena-ci-app-password
+          MYSQL_ROOT_PASSWORD: arena-ci-root-password
+        run: |
+          docker compose up --no-build --detach --wait --wait-timeout 180
+          docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' <<'SQL'
+          INSERT INTO competicoes (id, external_id, nome, codigo)
+          VALUES (1, 2013, 'Campeonato de teste', 'BSA');
+          INSERT INTO temporadas (id, external_id, competicao_id, ano, data_inicio, data_fim)
+          VALUES (1, 1, 1, YEAR(CURRENT_DATE), CURRENT_DATE - INTERVAL 2 DAY, CURRENT_DATE + INTERVAL 2 DAY);
+          INSERT INTO clubes (id, external_id, nome, nome_curto, sigla)
+          VALUES (1, 1, 'Clube de teste', 'Clube', 'TST');
+          INSERT INTO clubes_temporadas (clube_id, temporada_id)
+          VALUES (1, 1);
+          SQL
+
+          base_url=http://localhost:$APP_PORT
+          test "$(curl --silent --show-error -o health.json -w '%{http_code}' "$base_url/health")" = 200
+          jq -e '.status == "ok" and .database == "ok"' health.json
+          test "$(curl --silent --show-error -o standings.json -w '%{http_code}' "$base_url/api/tabela")" = 200
+          jq -e '.status == "ok" and .temporada.id == 1 and (.data | length == 1) and .data[0].posicao == 1' standings.json
+
+          docker compose ps
+          docker compose stop db
+          test "$(curl --silent --show-error -o health.json -w '%{http_code}' "$base_url/health")" = 503
+          jq -e '.status == "unavailable" and .database == "unavailable"' health.json
+          docker compose ps -a
+          docker compose logs --no-color --tail=40 app db
+          docker compose up --detach --wait --wait-timeout 120 db
+          test "$(curl --silent --show-error -o health.json -w '%{http_code}' "$base_url/health")" = 200
+
+      - name: Remover ambiente descartável
+        if: always()
+        run: docker compose down --volumes
