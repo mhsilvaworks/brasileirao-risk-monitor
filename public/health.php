@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\\Database;
+use App\Database;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -25,3 +25,4 @@ try {
     http_response_code(503);
     echo json_encode(['status' => 'unavailable', 'database' => 'unavailable']);
 }
+

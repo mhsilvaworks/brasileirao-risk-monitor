@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\\Database;
-use App\\Repositories\\TemporadaRepository;
-use App\\Services\\StandingsService;
+use App\Database;
+use App\Repositories\TemporadaRepository;
+use App\Services\StandingsService;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -50,3 +50,4 @@ try {
     http_response_code(503);
     echo json_encode(['status' => 'unavailable', 'reason' => 'service_unavailable', 'data' => null]);
 }
+
