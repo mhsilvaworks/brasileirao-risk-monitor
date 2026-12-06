@@ -156,3 +156,14 @@ Atenção: `docker compose down -v` remove o volume e apaga os dados persistidos
 A infraestrutura Docker e a estrutura do banco estão preparadas.
 
 A implementação da classe de conexão PDO pertence à Issue #3. Os endpoints e o fluxo de sincronização dependem das respectivas implementações do projeto.
+
+## API de leitura
+
+Com o ambiente Compose ativo e os dados carregados, consulte a saúde do serviço e a classificação atual:
+
+```bash
+curl -i http://localhost:8082/health
+curl -i http://localhost:8082/api/tabela
+```
+
+As respostas são JSON. `/health` retorna HTTP 200 quando o banco responde e HTTP 503 quando o serviço está indisponível. `/api/tabela` retorna `status: ok`, a temporada e os clubes ordenados quando há dados, ou HTTP 503 com um motivo explícito quando a temporada ou a classificação ainda não está disponível. Os endpoints aceitam somente GET.
