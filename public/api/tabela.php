@@ -20,7 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 
 try {
     $pdo = (new Database())->getConnection();
-    $temporada = (new TemporadaRepository($pdo))->findActiveByCompetitionCode('BSA');
+    $temporada = (new TemporadaRepository($pdo))->findLatestByCompetitionCode('BSA');
 
     if ($temporada === null) {
         http_response_code(503);

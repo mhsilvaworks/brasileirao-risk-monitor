@@ -47,4 +47,29 @@ class TemporadaRepository
 
         return $temporada === false ? null : $temporada;
     }
+
+    /**
+     * Busca a temporada mais recente cadastrada para uma competição.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findLatestByCompetitionCode(string $codigo): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT t.id, t.ano, t.data_inicio, t.data_fim, t.rodada_atual
+               FROM temporadas t
+               INNER JOIN competicoes c ON c.id = t.competicao_id
+              WHERE c.codigo = :codigo
+              ORDER BY t.ano DESC, t.id DESC
+              LIMIT 1'
+        );
+
+        $stmt->execute([
+            ':codigo' => $codigo,
+        ]);
+
+        $temporada = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $temporada === false ? null : $temporada;
+    }
 }

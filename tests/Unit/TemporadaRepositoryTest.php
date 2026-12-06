@@ -59,6 +59,53 @@ final class TemporadaRepositoryTest extends TestCase
         self::assertNull($temporada);
     }
 
+    public function testEncontraTemporadaMaisRecenteMesmoQuandoEncerrada(): void
+    {
+        $pdo = $this->createDatabase();
+
+        $pdo->exec("INSERT INTO competicoes (id, codigo) VALUES (1, 'BSA'), (2, 'OUTRA')");
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO temporadas (id, competicao_id, ano, data_inicio, data_fim)
+            VALUES (:id, :competicao_id, :ano, :data_inicio, :data_fim)'
+        );
+
+        $temporadas = [
+            [10, 1, 2025, '2025-01-01', '2025-12-01'],
+            [11, 1, 2026, '2026-01-01', '2026-12-02'],
+            [13, 1, 2026, '2026-01-01', '2026-12-02'],
+            [99, 2, 2027, '2027-01-01', '2027-12-01'],
+        ];
+
+        foreach ($temporadas as [$id, $competicaoId, $ano, $inicio, $fim]) {
+            $stmt->execute([
+                ':id' => $id,
+                ':competicao_id' => $competicaoId,
+                ':ano' => $ano,
+                ':data_inicio' => $inicio,
+                ':data_fim' => $fim,
+            ]);
+    }
+
+    $temporada = (new TemporadaRepository($pdo))
+        ->findLatestByCompetitionCode('BSA');
+
+    self::assertNotNull($temporada);
+    self::assertSame(13, (int) $temporada['id']);
+    self::assertSame(2026, (int) $temporada['ano']);
+}
+
+    public function testRetornaNuloQuandoNaoHaTemporadaCadastrada(): void
+    {
+        $pdo = $this->createDatabase();
+        $pdo->exec("INSERT INTO competicoes (id, codigo) VALUES (1, 'BSA')");
+
+        $temporada = (new TemporadaRepository($pdo))
+            ->findLatestByCompetitionCode('BSA');
+
+        self::assertNull($temporada);
+    }
+
     private function createDatabase(): PDO
     {
         $pdo = new PDO('sqlite::memory:');
