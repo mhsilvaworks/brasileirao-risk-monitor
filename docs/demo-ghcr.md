@@ -1,6 +1,6 @@
 # Ensaio de deploy e rollback com GHCR
 
-Use um projeto Compose de demonstração e portas disponíveis. São necessárias duas imagens publicadas por SHA que incluam os endpoints da #6 e sejam compatíveis com o mesmo schema. Use o checkout da primeira versão para preparar o schema e compare o schema das duas versões antes de executar. Caso haja uma mudança incompatível, prepare e teste a restauração do banco em ambiente separado antes de usar essas imagens para o ensaio.
+Use um projeto Compose de demonstração, portas disponíveis e uma imagem GHCR por SHA com os endpoints da #6. Para executar também o ensaio opcional de rollback, prepare duas imagens compatíveis com o mesmo schema.
 
 A CI executa lint, PHPUnit e `composer audit` antes do job que constrói e envia a imagem ao GHCR. Este ensaio implanta a imagem publicada em Docker Compose local.
 
@@ -15,11 +15,10 @@ services:
     image: "${ARENA_DEMO_IMAGE:?Informe a imagem GHCR por SHA}"
 ```
 
-Em Bash, ajuste o caminho do override e substitua os dois SHAs:
+Em Bash, ajuste o caminho do override e informe o SHA da imagem demonstrada:
 
 ```bash
 imagem_anterior=ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-SHA_ANTERIOR
-imagem_nova=ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-SHA_NOVO
 export APP_PORT=8083
 export ARENA_DEMO_IMAGE="$imagem_anterior"
 base_url="http://localhost:$APP_PORT"
@@ -48,7 +47,14 @@ curl -fsS "$base_url/api/tabela"
 
 Registre o HTTP 503 esperado durante a falha e o 200 esperado após recuperar. Revise os logs antes de anexá-los.
 
-## Atualizar e voltar à versão anterior
+## Explicar atualização e rollback
+
+Para atualizar, selecione a nova tag por SHA e recrie somente o serviço `app`. Para rollback, volte à tag anterior preservando o mesmo projeto Compose e volume MySQL. Confira a compatibilidade de schema antes da troca. Os comandos abaixo permitem executar um ensaio adicional se houver uma segunda imagem compatível.
+
+```bash
+imagem_nova=ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-SHA_NOVO
+```
+
 
 ```bash
 tabela_antes=$(mktemp)
@@ -70,4 +76,4 @@ curl -fsS "$base_url/api/tabela" > "$tabela_depois"
 diff -u "$tabela_antes" "$tabela_depois"
 ```
 
-Compare temporada, clubes e pontos se o JSON incluir campos voláteis. Mantenha o mesmo projeto Compose e o mesmo volume MySQL, e execute a carga apenas antes da atualização. Registre os dois SHAs e digests, o estado dos serviços, os códigos HTTP e a comparação dos dados no README (#29) e no PDF (#33). O resultado depende da integração da #6, da publicação das imagens e da execução do ensaio em um host com acesso ao Docker.
+Compare temporada, clubes e pontos se o JSON incluir campos voláteis. Mantenha o mesmo projeto Compose e o mesmo volume MySQL, e execute a carga apenas antes da atualização. Registre o SHA e digest da imagem demonstrada, o estado dos serviços e os códigos HTTP. Se executar a troca de versão, inclua os dois SHAs, digests e a comparação dos dados no README (#29) e no PDF (#33). O resultado depende da integração da #6, da publicação da imagem e da execução do ensaio em um host com acesso ao Docker.
