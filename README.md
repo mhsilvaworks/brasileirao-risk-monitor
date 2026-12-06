@@ -6,10 +6,10 @@ Sistema de monitoramento probabilístico, simulação Monte Carlo e gestão de p
 
 ## 1. Identificação e Equipe
 
-* **Equipe do projeto:**
-  * **Rodrigo Marcondes Casseres de Paiva**
-  * **Matheus Henrique da Silva**
-  * **Thales de Freitas Dias**
+* **Equipe do Projeto (Avaliação e Entrega Moodle):**
+  * **Rodrigo Marcondes Casseres de Paiva** — RA: `22509503`
+  * **Matheus Henrique da Silva** — RA: `14238938674`
+  * **Thales de Freitas Dias** — RA: `22510038`
 * **Divisão Técnica de Trabalho:**
   * **Persistência, Segurança de Aplicação e Documentação (`#29`, `#32`, `#33`):** `schema.sql`, `Database.php`, `perfil.php`, `UsuarioRepository.php` e consolidação documental.
   * **API e Testes (`#6`):** Endpoints `GET /api/tabela` e `GET /health`.
@@ -34,8 +34,8 @@ O núcleo da aplicação foi projetado para garantir reprodutibilidade de ambien
 
 ## 3. Rastreabilidade e Integração Contínua (CI/CD)
 
-* **Histórico completo de Branches, Pull Requests e GitHub Actions:** consulte [`docs/COLABORACAO.md`](docs/COLABORACAO.md).
-* **Pipeline de CI:** [https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions)
+* **Histórico completo de Branches, Pull Requests (`#78`–`#82`) e GitHub Actions:** consulte [`docs/COLABORACAO.md`](docs/COLABORACAO.md).
+* **Pipeline de CI:** https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions
 
 ---
 
@@ -117,7 +117,7 @@ docker compose up --build -d
 ```
 
 O ambiente utiliza:
-* **PHP 8.3 com Apache**, na porta `8082`.
+* **PHP 8.3 com Apache**, na porta **`8084`** (ambiente local) — *nota: o ensaio automatizado no GitHub Actions utiliza `APP_PORT=8082`*.
 * **MySQL 8.0**, na porta `3309`.
 * **Volume persistente** `mysql_data` (a aplicação aguarda o MySQL ficar saudável antes de iniciar).
 
@@ -142,9 +142,8 @@ docker compose exec db sh -c \
 * O arquivo `database/seed.sql` não contém dados esportivos fixos; a fonte desses dados é a API `football-data.org`.
 
 ### 5. Preparar schema e dados esportivos
-
-- **Volume novo** — o MySQL aplica `database/schema.sql` automaticamente. Confira as tabelas com o comando acima.
-- **Banco legado do PR #38** — faça backup, confirme a origem do schema e aplique `database/migrations/001_alinhar_schema_mvp.sql` com a conta administrativa. Use a migração somente nesse banco legado. Um banco criado pelo schema vigente já contém as alterações.
+* **Volume novo** — o MySQL aplica `database/schema.sql` automaticamente. Confira as tabelas com o comando acima.
+* **Banco legado do PR `#38`** — faça backup, confirme a origem do schema e aplique `database/migrations/001_alinhar_schema_mvp.sql` com a conta administrativa. Use a migração somente nesse banco legado; um banco criado pelo schema vigente já contém as alterações:
 
 ```bash
 docker compose exec -T db sh -c \
@@ -158,11 +157,11 @@ No container PHP, use `DB_HOST=db` e `DB_PORT=3306`. O Compose recebe `DB_DATABA
 docker compose exec -T app php scripts/sync-and-calculate.php
 ```
 
-Concluída a carga, consulte os endpoints da #6 na porta configurada por `APP_PORT`:
+Concluída a carga, consulte os endpoints da `#6` na porta local (`8084`):
 
 ```bash
-curl -fsS http://localhost:8082/health
-curl -fsS http://localhost:8082/api/tabela
+curl -fsS http://localhost:8084/health
+curl -fsS http://localhost:8084/api/tabela
 ```
 
 ### 6. Parar os serviços
@@ -179,18 +178,37 @@ docker compose down -v
 
 ## 6. Endpoints da API e Testes (`curl`)
 
-> *(Nota para Windows PowerShell: utilize `curl.exe` para evitar conflito com o alias `Invoke-WebRequest`.)*
+> *(Nota para Windows PowerShell: utilize `curl.exe` para evitar conflito com o alias `Invoke-WebRequest`. No ambiente local utiliza-se a porta `8084`; nos logs do ensaio do GitHub Actions a porta configurada é `8082`.)*
 
 ### `GET /health`
-`curl -i http://localhost:8082/health` retorna HTTP 200 com o banco disponível e 503 durante a indisponibilidade.
+Verifica a saúde da aplicação e da conectividade com o banco de dados:
+
+```bash
+curl -i http://localhost:8084/health
+```
+
+* **Banco disponível (`HTTP 200 OK`):**
+  ```json
+  {"status":"ok","database":"ok"}
+  ```
+* **Banco indisponível (`HTTP 503 Service Unavailable`):**
+  ```json
+  {"status":"unavailable","database":"unavailable"}
+  ```
 
 ### `GET /api/tabela`
-`curl -i http://localhost:8082/api/tabela` retorna HTTP 200 e JSON com temporada e clubes quando há dados.
+Retorna a classificação atualizada e os indicadores probabilísticos:
+
+```bash
+curl -i http://localhost:8084/api/tabela
+```
+
+* **Retorno esperado (`HTTP 200 OK`):** JSON contendo `status: "ok"`, identificação da temporada (`temporada: 1`) e a lista ordenada dos clubes com suas métricas.
 
 ---
 
 ## 7. Evidências de DevSecOps e Ensaio de Deploy
 
-* **Imagem Docker Validada (GHCR):** `ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99` (`sha256:37c77de7eaf0d3aeeebcd0cc1ba510de53bf3fae6d5e45d369a9a80a5e7ea4ed`)
-* **Auditoria de Dependências (`composer audit`):** [Auditoria aprovada no run que publicou a imagem](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586413371).
-* **Saúde dos Contêineres, Logs e Recuperação de Falha:** [Ensaio com a imagem baixada](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586988515). As duas rotas retornaram HTTP 200. Durante a falha do banco, a saúde retornou 503 e voltou a 200 após a recuperação.
+* **Imagem Docker Validada (GHCR):** `ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99` (`sha256:37c77de7eaf0d3aeeebcd0cc1ba510de53bf3fae6d5e45d369a9a80a5e7ea4ed`).
+* **Auditoria de Dependências (`composer audit`):** Validada com sucesso no passo **"Auditar dependências"** do *run* de publicação da imagem no GitHub Actions, sem vulnerabilidades conhecidas bloqueantes.
+* **Saúde dos Contêineres, Logs e Recuperação de Falha:** Comprovada no passo **"Validar API e recuperar banco"** do ensaio automatizado com a imagem publicada do GHCR (porta `8082`), registrando `docker compose ps`, logs dos serviços e a transição completa de resiliência no endpoint `/health`: **`200` (operação normal) → `503` (interrupção do MySQL) → `200` (recuperação automática após restabelecimento do banco)**.
