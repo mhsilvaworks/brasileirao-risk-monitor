@@ -63,9 +63,9 @@ A imagem também é publicada automaticamente no GitHub Container Registry após
 * **Imagem:** `ghcr.io/mhsilvaworks/brasileirao-risk-monitor`
 * **Tags disponíveis:**
   * `latest`: versão mais recente publicada.
-  * `sha-8f4ee529080c8eb291674f4fe05ce276003e63e2`: imagem associada ao commit da publicação.
+  * `sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99`: imagem associada ao commit da publicação.
 * **Digest verificado na publicação:**
-  * `sha256:52c1d7dd7c7c99292346e8e001705577011fc39cc873680e2d66540c94f2cf4e`
+  * `sha256:37c77de7eaf0d3aeeebcd0cc1ba510de53bf3fae6d5e45d369a9a80a5e7ea4ed`
 
 Para baixar e executar a imagem publicada:
 
@@ -141,7 +141,31 @@ docker compose exec db sh -c \
 * O volume `mysql_data` preserva os dados entre reinicializações.
 * O arquivo `database/seed.sql` não contém dados esportivos fixos; a fonte desses dados é a API `football-data.org`.
 
-### 5. Parar os serviços
+### 5. Preparar schema e dados esportivos
+
+- **Volume novo** — o MySQL aplica `database/schema.sql` automaticamente. Confira as tabelas com o comando acima.
+- **Banco legado do PR #38** — faça backup, confirme a origem do schema e aplique `database/migrations/001_alinhar_schema_mvp.sql` com a conta administrativa. Use a migração somente nesse banco legado. Um banco criado pelo schema vigente já contém as alterações.
+
+```bash
+docker compose exec -T db sh -c \
+  'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"' \
+  < database/migrations/001_alinhar_schema_mvp.sql
+```
+
+No container PHP, use `DB_HOST=db` e `DB_PORT=3306`. O Compose recebe `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` e `FOOTBALL_DATA_TOKEN` do ambiente externo. Configure um token válido no `.env` e, se ajustou o arquivo após subir os serviços, execute `docker compose up -d app` para aplicar a nova configuração. Depois carregue as partidas e calcule as probabilidades:
+
+```bash
+docker compose exec -T app php scripts/sync-and-calculate.php
+```
+
+Concluída a carga, consulte os endpoints da #6 na porta configurada por `APP_PORT`:
+
+```bash
+curl -fsS http://localhost:8082/health
+curl -fsS http://localhost:8082/api/tabela
+```
+
+### 6. Parar os serviços
 
 ```bash
 # Preserva o volume e os dados
@@ -158,15 +182,15 @@ docker compose down -v
 > *(Nota para Windows PowerShell: utilize `curl.exe` para evitar conflito com o alias `Invoke-WebRequest`.)*
 
 ### `GET /health`
-> `[AGUARDANDO ENSAIO — Colar comando curl.exe (porta 8082) e resposta JSON esperada fornecidos pelo Thales]`
+`curl -i http://localhost:8082/health` retorna HTTP 200 com o banco disponível e 503 durante a indisponibilidade.
 
 ### `GET /api/tabela`
-> `[AGUARDANDO ENSAIO — Colar comando curl.exe (porta 8082) e resposta JSON esperada fornecidos pelo Thales]`
+`curl -i http://localhost:8082/api/tabela` retorna HTTP 200 e JSON com temporada e clubes quando há dados.
 
 ---
 
 ## 7. Evidências de DevSecOps e Ensaio de Deploy
 
-* **Imagem Docker Validada (GHCR):** `ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-8f4ee529080c8eb291674f4fe05ce276003e63e2` (`sha256:52c1d7dd7c7c99292346e8e001705577011fc39cc873680e2d66540c94f2cf4e`)
-* **Auditoria de Dependências (`composer audit`):** `[AGUARDANDO ENSAIO — Colar saída/evidência]`
-* **Saúde dos Contêineres, Logs e Recuperação de Falha:** `[AGUARDANDO ENSAIO — Colar evidências coletadas no ensaio]`
+* **Imagem Docker Validada (GHCR):** `ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99` (`sha256:37c77de7eaf0d3aeeebcd0cc1ba510de53bf3fae6d5e45d369a9a80a5e7ea4ed`)
+* **Auditoria de Dependências (`composer audit`):** [Auditoria aprovada no run que publicou a imagem](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586413371).
+* **Saúde dos Contêineres, Logs e Recuperação de Falha:** [Ensaio com a imagem baixada](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586988515). As duas rotas retornaram HTTP 200. Durante a falha do banco, a saúde retornou 503 e voltou a 200 após a recuperação.
