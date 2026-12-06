@@ -18,7 +18,7 @@ services:
 Em Bash, ajuste o caminho do override e informe o SHA da imagem demonstrada:
 
 ```bash
-imagem_anterior=ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-SHA_ANTERIOR
+imagem_anterior=ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99
 export APP_PORT=8083
 export ARENA_DEMO_IMAGE="$imagem_anterior"
 base_url="http://localhost:$APP_PORT"
@@ -77,3 +77,7 @@ diff -u "$tabela_antes" "$tabela_depois"
 ```
 
 Compare temporada, clubes e pontos se o JSON incluir campos voláteis. Mantenha o mesmo projeto Compose e o mesmo volume MySQL, e execute a carga apenas antes da atualização. Registre o SHA e digest da imagem demonstrada, o estado dos serviços e os códigos HTTP. Se executar a troca de versão, inclua os dois SHAs, digests e a comparação dos dados no README (#29) e no PDF (#33). O resultado depende da integração da #6, da publicação da imagem e da execução do ensaio em um host com acesso ao Docker.
+
+## Evidência do ensaio com o GHCR
+
+O [ensaio automatizado](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586988515) baixou `ghcr.io/mhsilvaworks/brasileirao-risk-monitor:sha-7d3a87c56d6d903d875a49a8a55b2dafca308a99` (`sha256:37c77de7eaf0d3aeeebcd0cc1ba510de53bf3fae6d5e45d369a9a80a5e7ea4ed`) e iniciou Apache/PHP e MySQL via Compose com banco descartável. Com os dados de teste, `GET /api/tabela` retornou HTTP 200 e a classificação esperada. `GET /health` retornou HTTP 200 com o banco ativo, 503 com o banco parado e 200 após reiniciar o banco. A [CI que publicou a imagem](https://github.com/mhsilvaworks/brasileirao-risk-monitor/actions/runs/47586413371) também passou na auditoria de dependências.
